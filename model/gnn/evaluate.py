@@ -15,6 +15,7 @@ selection.
 from __future__ import annotations
 
 import json
+import csv
 from pathlib import Path
 
 import numpy as np
@@ -67,6 +68,9 @@ OUTPUT_PATH = (
     / "results"
     / "graphsage_test_results.json"
 )
+
+PREDICTIONS_PATH = ROOT / "reports" / "graphsage_test_predictions.csv"
+SELECTED_THRESHOLD_PATH = ROOT / "results" / "graphsage_selected_threshold.json"
 
 
 # ============================================================
@@ -482,6 +486,36 @@ def main():
             .numpy()
         )
 
+    # Preserve the exact held-out probabilities so the result is reproducible
+    # and can be inspected without rerunning the graph model.
+    test_indices = (
+        torch.nonzero(
+            test_data["transaction"].test_mask.cpu(),
+            as_tuple=False,
+        )
+        .view(-1)
+        .numpy()
+    )
+    transaction_ids = test_data["transaction"].transaction_id
+    steps = test_data["transaction"].step.cpu().numpy()
+    PREDICTIONS_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with PREDICTIONS_PATH.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(
+            ["transaction_id", "step", "is_fraud", "fraud_probability", "prediction"]
+        )
+        for position, graph_index in enumerate(test_indices):
+            probability = float(probabilities[position])
+            writer.writerow(
+                [
+                    str(transaction_ids[int(graph_index)]),
+                    int(steps[int(graph_index)]),
+                    int(y[position]),
+                    probability,
+                    int(probability >= 0.5),
+                ]
+            )
+
     # ========================================================
     # METRICS
     # ========================================================
@@ -491,6 +525,18 @@ def main():
         probabilities,
         threshold=0.5,
     )
+
+    selected_threshold = None
+    validation_metrics = None
+    if SELECTED_THRESHOLD_PATH.exists():
+        with SELECTED_THRESHOLD_PATH.open("r", encoding="utf-8") as f:
+            threshold_record = json.load(f)
+        selected_threshold = float(threshold_record["threshold"])
+        validation_metrics = calculate_metrics(
+            y,
+            probabilities,
+            threshold=selected_threshold,
+        )
 
     # ========================================================
     # RESULTS
@@ -670,6 +716,10 @@ def main():
             int((y == 0).sum()),
         "metrics":
             metrics,
+        "validation_selected_threshold": selected_threshold,
+        "metrics_at_validation_selected_threshold": validation_metrics,
+        "predictions_path":
+            str(PREDICTIONS_PATH),
         "top_predictions":
             top_predictions,
     }

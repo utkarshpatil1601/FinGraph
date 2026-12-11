@@ -1,15 +1,43 @@
 venv/
+.venv/
+env/
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# Environment credentials and local configuration
+.env
+.env.*
+!.env.example
+
+# Python caches and test output
 __pycache__/
-*.pyc
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
 .ipynb_checkpoints/
 
+# Local datasets and generated graph/model artifacts
 data/raw/*.csv
 data/processed/*.csv
+data/processed/*.pt
 data/synthetic/*.csv
-
+data/graphs/*.pt
+saved_models/*.pt
 models/*.joblib
-models/*.json
 
+# Generated reports and bulky evaluation outputs
 reports/*.csv
 reports/*.json
 reports/*.png
+!reports/FinGraph_System_Architecture.png
+
+# Logs, editor settings, and OS metadata
+*.log
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

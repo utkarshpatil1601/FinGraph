@@ -1,5 +1,9 @@
 {
-  "evaluation": "Phase 2 fair temporal test comparison",
+  "evaluation": "Phase 2 fair temporal test comparison; GraphSAGE threshold selected on validation",
+  "thresholds": {
+    "random_forest": 0.5,
+    "graphsage": 0.54
+  },
   "models": {
     "random_forest": {
       "accuracy": 0.9995848612744759,
@@ -10,12 +14,12 @@
       "pr_auc": 0.9991440781756074
     },
     "graphsage": {
-      "accuracy": 0.9191171383103854,
-      "precision": 0.05061224489795919,
-      "recall": 0.9117647058823529,
-      "f1": 0.09590100541376644,
-      "roc_auc": 0.9750914964525956,
-      "pr_auc": 0.5485347511652361
+      "accuracy": 0.996263751470283,
+      "precision": 0.675,
+      "recall": 0.39705882352941174,
+      "f1": 0.5,
+      "roc_auc": 0.9748809012656157,
+      "pr_auc": 0.526968646187681
     }
   },
   "confusion_matrices": {
@@ -26,10 +30,10 @@
       "TP": 62
     },
     "graphsage": {
-      "TN": 13222,
-      "FP": 1163,
-      "FN": 6,
-      "TP": 62
+      "TN": 14372,
+      "FP": 13,
+      "FN": 41,
+      "TP": 27
     }
   }
 }

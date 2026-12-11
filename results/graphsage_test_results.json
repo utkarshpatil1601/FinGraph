@@ -17,6 +17,20 @@
     "false_negative": 7,
     "true_positive": 61
   },
+  "validation_selected_threshold": 0.54,
+  "metrics_at_validation_selected_threshold": {
+    "accuracy": 0.996263751470283,
+    "precision": 0.675,
+    "recall": 0.39705882352941174,
+    "f1": 0.5,
+    "roc_auc": 0.9748809012656157,
+    "pr_auc": 0.526968646187681,
+    "true_negative": 14372,
+    "false_positive": 13,
+    "false_negative": 41,
+    "true_positive": 27
+  },
+  "predictions_path": "C:\\Users\\utkar\\fingraph\\reports\\graphsage_test_predictions.csv",
   "top_predictions": [
     {
       "transaction_id": "TXN006007597",

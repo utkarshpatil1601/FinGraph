@@ -1,9 +1,15 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
 from neo4j import GraphDatabase
 
+ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")
 
-URI = "bolt://localhost:7687"
-USERNAME = "neo4j"
-PASSWORD = "fingraphNeo4j2026"
+URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+USERNAME = os.getenv("NEO4J_USERNAME", "neo4j")
+PASSWORD = os.getenv("NEO4J_PASSWORD", "")
 
 
 def run_query(session, title, query, **params):
@@ -26,6 +32,9 @@ def run_query(session, title, query, **params):
 
 
 def main():
+
+    if not PASSWORD:
+        raise RuntimeError("Set NEO4J_PASSWORD in the project .env before verifying Neo4j")
 
     print("=" * 70)
     print("FinGraph Neo4j VERIFICATION")

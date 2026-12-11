@@ -1,12 +1,20 @@
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
 from neo4j import GraphDatabase
 
+ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")
 
-URI = "bolt://localhost:7687"
-USERNAME = "neo4j"
-PASSWORD = "fingraphNeo4j2026"
+URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+USERNAME = os.getenv("NEO4J_USERNAME", "neo4j")
+PASSWORD = os.getenv("NEO4J_PASSWORD", "")
 
 
 def main():
+    if not PASSWORD:
+        raise RuntimeError("Set NEO4J_PASSWORD in the project .env before testing Neo4j")
     print("=" * 60)
     print("FinGraph Neo4j CONNECTION TEST")
     print("=" * 60)

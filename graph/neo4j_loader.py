@@ -29,11 +29,13 @@ The loader is designed to be safely re-runnable by using MERGE.
 from __future__ import annotations
 
 import csv
+import os
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 from neo4j import GraphDatabase
+from dotenv import load_dotenv
 
 
 # ============================================================
@@ -41,6 +43,7 @@ from neo4j import GraphDatabase
 # ============================================================
 
 ROOT = Path(__file__).resolve().parents[1]
+load_dotenv(ROOT / ".env")
 
 PAYSIM_PATH = (
     ROOT
@@ -61,9 +64,11 @@ RELATIONSHIP_PATH = (
 # NEO4J CONFIG
 # ============================================================
 
-NEO4J_URI = "bolt://localhost:7687"
-NEO4J_USERNAME = "neo4j"
-NEO4J_PASSWORD = "fingraphNeo4j2026"
+NEO4J_URI = os.getenv("NEO4J_URI", "bolt://localhost:7687")
+NEO4J_USERNAME = os.getenv("NEO4J_USERNAME", "neo4j")
+NEO4J_PASSWORD = os.getenv("NEO4J_PASSWORD", "")
+if not NEO4J_PASSWORD:
+    raise RuntimeError("Set NEO4J_PASSWORD in the project .env before loading the graph")
 
 
 # ============================================================

@@ -69,6 +69,17 @@ metrics = [
     "pr_auc",
 ]
 
+gnn_operating_metrics = gnn.get(
+    "metrics_at_validation_selected_threshold",
+    gnn.get("metrics", {}),
+)
+
+
+def get_comparison_metric(data, name):
+    if data is gnn and name in gnn_operating_metrics:
+        return gnn_operating_metrics[name]
+    return get_metric(data, name)
+
 
 # -------------------------------------------------------------------
 # BUILD COMPARISON
@@ -79,8 +90,8 @@ rows = []
 for metric in metrics:
     rows.append({
         "metric": metric.upper(),
-        "Random Forest": get_metric(baseline, metric),
-        "GraphSAGE": get_metric(gnn, metric),
+        "Random Forest": get_comparison_metric(baseline, metric),
+        "GraphSAGE": get_comparison_metric(gnn, metric),
     })
 
 comparison_df = pd.DataFrame(rows)
@@ -130,14 +141,14 @@ if baseline_cm is None:
         "TP": baseline["metrics"].get("true_positive"),
     }
 
-gnn_cm = gnn["metrics"].get("confusion_matrix")
+gnn_cm = gnn_operating_metrics.get("confusion_matrix")
 
 if gnn_cm is None:
     gnn_cm = {
-        "TN": gnn["metrics"].get("true_negative"),
-        "FP": gnn["metrics"].get("false_positive"),
-        "FN": gnn["metrics"].get("false_negative"),
-        "TP": gnn["metrics"].get("true_positive"),
+        "TN": gnn_operating_metrics.get("true_negative"),
+        "FP": gnn_operating_metrics.get("false_positive"),
+        "FN": gnn_operating_metrics.get("false_negative"),
+        "TP": gnn_operating_metrics.get("true_positive"),
     }
 
 print("\nRandom Forest:")
@@ -187,14 +198,18 @@ comparison_df.to_csv(
 # -------------------------------------------------------------------
 
 comparison_json = {
-    "evaluation": "Phase 2 fair temporal test comparison",
+    "evaluation": "Phase 2 fair temporal test comparison; GraphSAGE threshold selected on validation",
+    "thresholds": {
+        "random_forest": 0.5,
+        "graphsage": gnn.get("validation_selected_threshold", 0.5),
+    },
     "models": {
         "random_forest": {
-            metric: get_metric(baseline, metric)
+            metric: get_comparison_metric(baseline, metric)
             for metric in metrics
         },
         "graphsage": {
-            metric: get_metric(gnn, metric)
+            metric: get_comparison_metric(gnn, metric)
             for metric in metrics
         }
     },
